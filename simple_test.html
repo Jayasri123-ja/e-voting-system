@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Simple Face Test</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs"></script>
+    <script src="https://cdn.jsdelivr.net/npm/face-api.js@0.22.2/dist/face-api.min.js"></script>
+</head>
+<body>
+    <h1>Simple Face Detection Test</h1>
+    <video id="video" width="400" height="300" autoplay muted></video>
+    <br>
+    <button id="testBtn">Test Face Detection</button>
+    <div id="result"></div>
+
+    <script>
+        async function init() {
+            // Start camera
+            const stream = await navigator.mediaDevices.getUserMedia({ video: {} });
+            document.getElementById('video').srcObject = stream;
+            
+            // Load models from CDN (more reliable)
+            await faceapi.nets.tinyFaceDetector.loadFromUri('https://raw.githubusercontent.com/justadudewhohacks/face-api.js/master/weights');
+            console.log('Models loaded!');
+        }
+
+        document.getElementById('testBtn').addEventListener('click', async () => {
+            const video = document.getElementById('video');
+            const resultDiv = document.getElementById('result');
+            
+            resultDiv.innerHTML = 'Detecting face...';
+            
+            try {
+                const detection = await faceapi.detectSingleFace(
+                    video, 
+                    new faceapi.TinyFaceDetectorOptions()
+                );
+                
+                if (detection) {
+                    resultDiv.innerHTML = '✅ Face detected! Score: ' + detection.score.toFixed(2);
+                } else {
+                    resultDiv.innerHTML = '❌ No face detected. Make sure your face is visible and well-lit.';
+                }
+            } catch (error) {
+                resultDiv.innerHTML = '❌ Error: ' + error.message;
+                console.error(error);
+            }
+        });
+
+        // Start everything
+        init();
+    </script>
+</body>
+</html>

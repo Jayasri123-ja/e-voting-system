@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Face Detection Debug</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@1.7.4/dist/tf.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/face-api.js@0.22.2/dist/face-api.min.js"></script>
+    <style>
+        canvas { border: 1px solid red; margin: 10px; }
+        #video { border: 1px solid blue; }
+    </style>
+</head>
+<body>
+    <h1>Face Detection Debug</h1>
+    <video id="video" width="400" height="300" autoplay muted></video>
+    <canvas id="canvas" width="400" height="300"></canvas>
+    <div id="status">Loading...</div>
+    <button id="detectBtn">Detect Face</button>
+
+    <script>
+        async function init() {
+            const video = document.getElementById('video');
+            const status = document.getElementById('status');
+            
+            try {
+                // Start camera
+                const stream = await navigator.mediaDevices.getUserMedia({ video: {} });
+                video.srcObject = stream;
+                
+                // Load models
+                status.innerHTML = 'Loading models...';
+                await faceapi.nets.ssdMobilenetv1.loadFromUri('models');
+                await faceapi.nets.faceLandmark68Net.loadFromUri('models');
+                status.innerHTML = 'Models loaded! Click "Detect Face"';
+                
+            } catch (error) {
+                status.innerHTML = 'Error: ' + error.message;
+            }
+        }
+
+        document.getElementById('detectBtn').addEventListener('click', async () => {
+            const video = document.getElementById('video');
+            const canvas = document.getElementById('canvas');
+            const status = document.getElementById('status');
+            const ctx = canvas.getContext('2d');
+            
+            // Draw current video frame to canvas
+            ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+            
+            try {
+                status.innerHTML = 'Detecting face...';
+                const detection = await faceapi.detectSingleFace(
+                    canvas, 
+                    new faceapi.SsdMobilenetv1Options()
+                );
+                
+                if (detection) {
+                    status.innerHTML = `Face detected! Confidence: ${(detection.score * 100).toFixed(1)}%`;
+                    
+                    // Draw detection box
+                    ctx.strokeStyle = 'green';
+                    ctx.lineWidth = 2;
+                    const { x, y, width, height } = detection.box;
+                    ctx.strokeRect(x, y, width, height);
+                    
+                    // Draw confidence text
+                    ctx.fillStyle = 'green';
+                    ctx.font = '16px Arial';
+                    ctx.fillText(`${(detection.score * 100).toFixed(1)}%`, x, y - 5);
+                } else {
+                    status.innerHTML = 'No face detected';
+                }
+            } catch (error) {
+                status.innerHTML = 'Detection error: ' + error.message;
+            }
+        });
+
+        init();
+    </script>
+</body>
+</html>

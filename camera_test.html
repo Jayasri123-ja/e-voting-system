@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Camera Test</title>
+</head>
+<body>
+    <h1>Camera Test</h1>
+    <video id="video" width="400" height="300" autoplay muted></video>
+    <div id="status">Initializing camera...</div>
+
+    <script>
+        async function initCamera() {
+            try {
+                const video = document.getElementById('video');
+                const stream = await navigator.mediaDevices.getUserMedia({ video: {} });
+                video.srcObject = stream;
+                
+                document.getElementById('status').innerHTML = 
+                    '✅ Camera is working! You should see your video above.';
+                
+                // Check if we can capture a frame
+                setTimeout(() => {
+                    const canvas = document.createElement('canvas');
+                    canvas.width = video.videoWidth;
+                    canvas.height = video.videoHeight;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(video, 0, 0);
+                    
+                    if (canvas.width > 0 && canvas.height > 0) {
+                        document.getElementById('status').innerHTML += 
+                            '<br>✅ Video frames are being captured successfully!';
+                    } else {
+                        document.getElementById('status').innerHTML += 
+                            '<br>❌ Video frames are not being captured.';
+                    }
+                }, 1000);
+                
+            } catch (error) {
+                document.getElementById('status').innerHTML = 
+                    '❌ Camera error: ' + error.message;
+            }
+        }
+        
+        initCamera();
+    </script>
+</body>
+</html>
